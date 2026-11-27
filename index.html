@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Calculadora de Pauta — TJPE 2027</title>
+  <meta name="description" content="Calculadora de prazos para inclusão em pauta de sessões virtuais do TJPE (Ato nº 1502/2026 e CPC)." />
+  <meta name="theme-color" content="#0f2c59" />
+
+  <!-- PWA Manifest & iOS Support -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pauta TJPE" />
+
+  <style>
+    :root {
+      --navy: #0f2c59;
+      --navy-dark: #0a1f40;
+      --navy-light: #1e4079;
+      --gold: #c89b3c;
+      --gold-soft: #fef8e7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-light));
+      color: #fff;
+      padding: calc(18px + env(safe-area-inset-top)) 16px 20px;
+      box-shadow: 0 2px 12px rgba(15, 44, 89, 0.25);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge-offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.14);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .dot.offline { background: #fbbf24; }
+
+    .btn-install {
+      display: none;
+      background: var(--gold);
+      color: #0f172a;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ios-hint {
+      display: none;
+      background: var(--info-bg);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ios-hint button {
+      background: transparent;
+      border: none;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .tab-panel.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--navy);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    .quick-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--navy);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-remove {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 0.86rem;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+
+    .result-card {
+      border-top: 4px solid var(--navy);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-card.djen { border-top-color: var(--gold); }
+
+    .result-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .result-date {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .result-weekday {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    .milestones {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+
+    .milestones li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .milestones strong { color: var(--navy); }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 480px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    tr.row-non-useful { background: #fef2f2; color: #7f1d1d; }
+    tr.row-highlight { background: #eff6ff; font-weight: 600; }
+    tr.row-session { background: #ecfdf5; font-weight: 700; color: #065f46; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pill-ok { background: #d1fae5; color: #065f46; }
+    .pill-no { background: #fee2e2; color: #991b1b; }
+    .pill-info { background: #dbeafe; color: #1e40af; }
+    .pill-gold { background: #fef3c7; color: #92400e; }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Calculadora de Pauta — TJPE 2027</h1>
+        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-offline" id="statusBadge"><span class="dot" id="statusDot"></span><span id="statusText">Online</span></span>
+        <button class="btn-install" id="installBtn">Instalar App</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="ios-hint" id="iosHint">
+      <span><strong>Instalar no iPhone/iPad:</strong> toque em <strong>Compartilhar</strong> (ícone da seta para cima) e escolha <strong>“Adicionar à Tela de Início”</strong>.</span>
+      <button id="closeIosHint" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="calc">Calculadora</button>
+      <button class="tab-btn" data-tab="calendar">Calendário 2027</button>
+      <button class="tab-btn" data-tab="rules">Regras</button>
+    </div>
+
+    <!-- ABA 1: CALCULADORA -->
+    <section class="tab-panel active" id="tab-calc">
+      <div class="card">
+        <h2>Parâmetros da Sessão</h2>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="sessionDate">Data prevista da sessão de julgamento (dd/mm/aaaa)</label>
+            <div class="input-row">
+              <input type="text" id="sessionDate" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" value="28/01/2027" />
+              <button class="btn btn-primary" id="calcBtn">Calcular</button>
+            </div>
+            <div class="quick-dates">
+              <button class="chip" data-quick="28/01/2027">28/01/2027</button>
+              <button class="chip" data-quick="29/01/2027">29/01/2027</button>
+              <button class="chip" data-quick="15/03/2027">15/03/2027</button>
+              <button class="chip" data-quick="26/07/2027">26/07/2027</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="municipalInput">Feriado municipal extra (opcional — dd/mm/aaaa)</label>
+            <div class="input-row">
+              <input type="text" id="municipalInput" inputmode="numeric" maxlength="10" placeholder="Ex.: 15/05/2027" />
+              <button class="btn btn-secondary" id="addMunicipalBtn">Adicionar</button>
+            </div>
+            <div class="quick-dates" id="municipalChips"></div>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Considerar <strong>16/07/2027</strong> (N. Sra. do Carmo — feriado na Sede TJPE e Comarca do Recife, Art. 2º)</span>
+          <input type="checkbox" id="toggleRecife" checked />
+        </label>
+
+        <div class="alert alert-danger" id="errorBox"></div>
+        <div class="alert alert-warn" id="warnBox"></div>
+      </div>
+
+      <div class="grid-2" id="resultsArea">
+        <!-- Domicílio Eletrônico -->
+        <div class="card result-card">
+          <div class="result-tag">Domicílio Eletrônico (Req. 1 + Req. 2 + Novo Req.)</div>
+          <div class="result-date" id="domMaxDate">--/--/----</div>
+          <div class="result-weekday" id="domWeekday">Data máxima para expedição da intimação</div>
+          <ul class="milestones" id="domMilestones"></ul>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button class="btn btn-outline btn-sm" id="btnShowDomTimeline">Ver dia a dia</button>
+            <button class="btn btn-secondary btn-sm" id="btnCopyDom">Copiar memória</button>
+          </div>
+        </div>
+
+        <!-- DJEN -->
+        <div class="card result-card djen">
+          <div class="result-tag">DJEN — Diário de Justiça Eletrônico Nacional (Req. 1 + Req. 3)</div>
+          <div class="result-date" id="djenMaxDate">--/--/----</div>
+          <div class="result-weekday" id="djenWeekday">Data máxima para envio/disponibilização</div>
+          <ul class="milestones" id="djenMilestones"></ul>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button class="btn btn-outline btn-sm" id="btnShowDjenTimeline">Ver dia a dia</button>
+            <button class="btn btn-secondary btn-sm" id="btnCopyDjen">Copiar memória</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="timelineCard">
+        <h2>
+          <span id="timelineTitle">Auditoria dia a dia — Domicílio Eletrônico</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="tlTabDom">Domicílio</button>
+            <button class="btn btn-secondary btn-sm" id="tlTabDjen">DJEN</button>
+          </div>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Dia</th>
+                <th>Status</th>
+                <th>Marco / Observação</th>
+              </tr>
+            </thead>
+            <tbody id="timelineBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CALENDÁRIO 2027 -->
+    <section class="tab-panel" id="tab-calendar">
+      <div class="card">
+        <h2>Calendário Forense TJPE 2027</h2>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="calMonth">Filtrar por mês</label>
+            <select id="calMonth">
+              <option value="all">Todos os meses (2027)</option>
+              <option value="1">Janeiro</option>
+              <option value="2">Fevereiro</option>
+              <option value="3">Março</option>
+              <option value="4">Abril</option>
+              <option value="5">Maio</option>
+              <option value="6">Junho</option>
+              <option value="7">Julho</option>
+              <option value="8">Agosto</option>
+              <option value="9">Setembro</option>
+              <option value="10">Outubro</option>
+              <option value="11">Novembro</option>
+              <option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="calFilter">Tipo de dia</label>
+            <select id="calFilter">
+              <option value="special">Feriados, recessos e suspensões</option>
+              <option value="non-useful">Todos os dias não úteis (incl. sáb/dom)</option>
+              <option value="all">Todos os 365 dias</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:480px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Dia</th>
+                <th>Útil?</th>
+                <th>Classificação</th>
+              </tr>
+            </thead>
+            <tbody id="calBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: REGRAS -->
+    <section class="tab-panel" id="tab-rules">
+      <div class="card">
+        <h2>Premissas Normativas Implementadas</h2>
+        <ul class="rules-list">
+          <li><strong>Requisito 1 (Art. 935 do CPC):</strong> intervalo mínimo de 5 (cinco) dias úteis completos entre a publicação/ciência e o início da sessão virtual jurisdicional.</li>
+          <li><strong>Requisito 2 + Novo Requisito (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia útil após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia não útil, prorroga-se para o próximo dia útil para finalização da ciência; somente no dia útil subsequente inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
+          <li><strong>Requisito 3 (DJEN):</strong> 1º dia útil = envio/disponibilização; 2º dia útil = publicação no DJEN; 3º dia útil = início da contagem dos 5 dias úteis do Art. 935 do CPC.</li>
+          <li><strong>Suspensão de Prazos (Art. 220 do CPC):</strong> de 20/12 a 20/01 (inclui Dez/2026 e Jan/2027), não correm prazos processuais.</li>
+          <li><strong>Calendário TJPE 2027 (Ato nº 1502/2026):</strong> contempla todos os feriados do Art. 1º (com transferências/antecipações de Corpus Christi para 28/05, Cursos Jurídicos para 09/08 e Dia do Servidor para 29/10), feriados forenses/recessos do parágrafo único (COJE e Res. nº 520/2024), 01/11 sem expediente (Art. 4º) e 16/07 opcional para Sede/Recife (Art. 2º).</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    // ======= BASE DO CALENDÁRIO (DEZ/2026 + 2027) =======
+    const FIXED_EVENTS = {
+      // Dezembro 2026 (suporte para sessões em Jan/2027)
+      "2026-12-08": ["Feriado (Nossa Senhora da Conceição e Dia da Justiça)"],
+      "2026-12-25": ["Feriado (Natal)"],
+      // Art. 1º Ato 1502/2026 (2027)
+      "2027-01-01": ["Feriado (Confraternização Universal)"],
+      "2027-02-08": ["Feriado (Carnaval)"],
+      "2027-02-09": ["Feriado (Carnaval)"],
+      "2027-02-10": ["Feriado (Cinzas)"],
+      "2027-03-06": ["Feriado (Data Magna de Pernambuco)"],
+      "2027-03-25": ["Feriado (Semana Santa - Quinta-feira Santa)"],
+      "2027-03-26": ["Feriado (Semana Santa - Paixão de Cristo)"],
+      "2027-03-28": ["Feriado (Páscoa)"],
+      "2027-04-21": ["Feriado (Tiradentes)"],
+      "2027-05-01": ["Feriado (Dia do Trabalho)"],
+      "2027-05-28": ["Feriado (Corpus Christi - transferido de 27/05)"],
+      "2027-06-24": ["Feriado (São João)"],
+      "2027-08-09": ["Feriado (Dia dos Cursos Jurídicos - antecipado de 11/08)"],
+      "2027-09-07": ["Feriado (Independência do Brasil)"],
+      "2027-10-12": ["Feriado (Nossa Senhora Aparecida)"],
+      "2027-10-29": ["Feriado (Dia do Servidor Público - transferido de 28/10)"],
+      "2027-11-01": ["Sem expediente / compensação de jornada (Art. 4º)"],
+      "2027-11-02": ["Feriado (Finados)"],
+      "2027-11-15": ["Feriado (Proclamação da República)"],
+      "2027-11-20": ["Feriado (Dia Nacional de Zumbi e da Consciência Negra)"],
+      "2027-12-08": ["Feriado (Nossa Senhora da Conceição e Dia da Justiça)"],
+      "2027-12-25": ["Feriado (Natal)"]
+    };
+
+    const RECESSO_FORENSE = new Set([
+      "2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24",
+      "2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31",
+      "2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06",
+      "2027-06-23","2027-06-25","2027-06-26","2027-06-27","2027-06-28","2027-06-29","2027-06-30",
+      "2027-12-20","2027-12-21","2027-12-22","2027-12-23","2027-12-24",
+      "2027-12-26","2027-12-27","2027-12-28","2027-12-29","2027-12-30","2027-12-31"
+    ]);
+
+    const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+
+    // Estado persistido em localStorage
+    let municipalHolidays = JSON.parse(localStorage.getItem("tjpe_municipal_2027") || "[]");
+    let includeRecife = localStorage.getItem("tjpe_recife_2027") !== "false";
+    let lastDomResult = null;
+    let lastDjenResult = null;
+    let activeTimeline = "dom";
+
+    // ======= UTILITÁRIOS DE DATA (UTC para evitar fuso horário) =======
+    function makeDate(y, m, d) {
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function toISO(dt) {
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function toBR(dt) {
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${d}/${m}/${y}`;
+    }
+
+    function addDays(dt, n) {
+      return new Date(dt.getTime() + n * 86400000);
+    }
+
+    function parseBR(str) {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!m) return null;
+      const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+      const dt = makeDate(y, mo, d);
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+      return dt;
+    }
+
+    function isSuspensaoCPC(dt) {
+      const m = dt.getUTCMonth() + 1;
+      const d = dt.getUTCDate();
+      return (m === 1 && d >= 1 && d <= 20) || (m === 12 && d >= 20 && d <= 31);
+    }
+
+    function getDayInfo(dt) {
+      const iso = toISO(dt);
+      const wd = dt.getUTCDay();
+      const reasons = [];
+
+      if (wd === 6) reasons.push("Sábado");
+      if (wd === 0) reasons.push("Domingo");
+      if (FIXED_EVENTS[iso]) reasons.push(...FIXED_EVENTS[iso]);
+      if (RECESSO_FORENSE.has(iso)) reasons.push("Feriado forense / Recesso (COJE e Res. nº 520/2024)");
+      if (iso === "2027-07-16" && includeRecife) reasons.push("Feriado municipal - Sede TJPE e Comarca do Recife (N. Sra. do Carmo)");
+      if (municipalHolidays.includes(iso)) reasons.push("Feriado municipal informado");
+      if (isSuspensaoCPC(dt)) reasons.push("Suspensão de prazos (Art. 220 do CPC)");
+
+      const note = iso === "2027-02-05" ? "Expediente normal (trabalho remoto no Palácio da Justiça e Fóruns Paula Batista/Thomaz de Aquino - Art. 3º)" : "";
+
+      return {
+        dt,
+        iso,
+        br: toBR(dt),
+        weekday: WEEKDAYS[wd],
+        isUseful: reasons.length === 0,
+        reasons,
+        note
+      };
+    }
+
+    function nextUsefulDay(dt) {
+      let cur = dt;
+      while (!getDayInfo(cur).isUseful) cur = addDays(cur, 1);
+      return cur;
+    }
+
+    // ======= MOTORES DE SIMULAÇÃO =======
+    // Domicílio Eletrônico (Req. 1 + Req. 2 + Novo Requisito)
+    function simulateDomicilio(expDate) {
+      const c1 = nextUsefulDay(addDays(expDate, 1));
+      const c10 = addDays(c1, 9);
+      const finalCiencia = nextUsefulDay(c10);
+      const prorrogado = toISO(finalCiencia) !== toISO(c10);
+
+      const art935 = [];
+      let cur = nextUsefulDay(addDays(finalCiencia, 1));
+      while (art935.length < 5) {
+        if (getDayInfo(cur).isUseful) art935.push(cur);
+        cur = addDays(cur, 1);
+      }
+      const earliestSession = nextUsefulDay(addDays(art935[4], 1));
+
+      return {
+        type: "dom",
+        expDate,
+        c1,
+        c10,
+        finalCiencia,
+        prorrogado,
+        art935,
+        earliestSession
+      };
+    }
+
+    // DJEN (Req. 1 + Req. 3)
+    function simulateDJEN(envioDate) {
+      const pubDate = nextUsefulDay(addDays(envioDate, 1)); // 2º dia útil
+      const startArt935 = nextUsefulDay(addDays(pubDate, 1)); // 3º dia útil
+
+      const art935 = [];
+      let cur = startArt935;
+      while (art935.length < 5) {
+        if (getDayInfo(cur).isUseful) art935.push(cur);
+        cur = addDays(cur, 1);
+      }
+      const earliestSession = nextUsefulDay(addDays(art935[4], 1));
+
+      return {
+        type: "djen",
+        envioDate,
+        pubDate,
+        art935,
+        earliestSession
+      };
+    }
+
+    function findMaxDate(sessionDate, simFn) {
+      const minLimit = makeDate(2026, 11, 1);
+      let candidate = addDays(sessionDate, -1);
+      while (candidate >= minLimit) {
+        if (getDayInfo(candidate).isUseful) {
+          const sim = simFn(candidate);
+          if (sim.art935[4] < sessionDate) {
+            return { ...sim, sessionDate };
+          }
+        }
+        candidate = addDays(candidate, -1);
+      }
+      return null;
+    }
+
+    // ======= RENDERIZAÇÃO =======
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function renderMunicipalChips() {
+      const container = document.getElementById("municipalChips");
+      container.innerHTML = "";
+      municipalHolidays.sort().forEach((iso) => {
+        const [y, m, d] = iso.split("-");
+        const btn = document.createElement("button");
+        btn.className = "chip chip-remove";
+        btn.textContent = `${d}/${m}/${y} ✕`;
+        btn.onclick = () => {
+          municipalHolidays = municipalHolidays.filter((x) => x !== iso);
+          localStorage.setItem("tjpe_municipal_2027", JSON.stringify(municipalHolidays));
+          renderMunicipalChips();
+          runCalculation();
+          renderCalendar();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTimeline(res) {
+      const body = document.getElementById("timelineBody");
+      const title = document.getElementById("timelineTitle");
+      body.innerHTML = "";
+      if (!res) return;
+
+      const isDom = res.type === "dom";
+      title.textContent = isDom
+        ? "Auditoria dia a dia — Domicílio Eletrônico"
+        : "Auditoria dia a dia — DJEN";
+
+      const start = isDom ? res.expDate : res.envioDate;
+      const end = res.sessionDate;
+      const art935Map = {};
+      res.art935.forEach((d, idx) => { art935Map[toISO(d)] = idx + 1; });
+
+      let cur = start;
+      while (cur <= end) {
+        const info = getDayInfo(cur);
+        const iso = info.iso;
+        let marco = [];
+        let rowClass = info.isUseful ? "" : "row-non-useful";
+
+        if (isDom) {
+          if (iso === toISO(res.expDate)) { marco.push("Expedição no Domicílio Eletrônico (d = 0)"); rowClass = "row-highlight"; }
+          if (cur >= res.c1 && cur <= res.c10) {
+            const diff = Math.round((cur - res.c1) / 86400000) + 1;
+            marco.push(`Prazo de ciência: ${diff}º de 10 dias corridos`);
+          }
+          if (iso === toISO(res.finalCiencia)) {
+            marco.push(res.prorrogado ? "Prorrogação: finalização da ciência (1º dia útil)" : "Finalização do prazo de ciência");
+            rowClass = "row-highlight";
+          }
+        } else {
+          if (iso === toISO(res.envioDate)) { marco.push("1º dia útil: envio/disponibilização no DJEN"); rowClass = "row-highlight"; }
+          if (iso === toISO(res.pubDate)) { marco.push("2º dia útil: publicação no DJEN"); rowClass = "row-highlight"; }
+        }
+
+        if (art935Map[iso]) {
+          marco.push(`Art. 935 CPC: ${art935Map[iso]}º de 5 dias úteis`);
+          rowClass = "row-highlight";
+        }
+        if (iso === toISO(res.sessionDate)) {
+          marco.push("Data prevista da sessão de julgamento");
+          rowClass = "row-session";
+        }
+
+        const obsParts = [];
+        if (marco.length) obsParts.push(`<strong>${marco.join(" • ")}</strong>`);
+        if (info.reasons.length) obsParts.push(info.reasons.join(" | "));
+        if (info.note) obsParts.push(info.note);
+
+        const tr = document.createElement("tr");
+        tr.className = rowClass;
+        tr.innerHTML = `
+          <td>${info.br}</td>
+          <td>${info.weekday}</td>
+          <td><span class="pill ${info.isUseful ? "pill-ok" : "pill-no"}">${info.isUseful ? "Útil" : "Não útil"}</span></td>
+          <td>${obsParts.join("<br>") || "Dia útil regular"}</td>
+        `;
+        body.appendChild(tr);
+        cur = addDays(cur, 1);
+      }
+    }
+
+    function runCalculation() {
+      const errorBox = document.getElementById("errorBox");
+      const warnBox = document.getElementById("warnBox");
+      errorBox.classList.remove("show");
+      warnBox.classList.remove("show");
+
+      const val = document.getElementById("sessionDate").value;
+      const sessionDate = parseBR(val);
+      if (!sessionDate) {
+        errorBox.textContent = "Informe uma data válida no formato dd/mm/aaaa (ex.: 28/01/2027).";
+        errorBox.classList.add("show");
+        return;
+      }
+
+      const y = sessionDate.getUTCFullYear();
+      if (y !== 2027) {
+        warnBox.textContent = "Atenção: o calendário oficial carregado refere-se ao ano de 2027 (Ato nº 1502/2026) e dezembro de 2026.";
+        warnBox.classList.add("show");
+      }
+
+      const sInfo = getDayInfo(sessionDate);
+      if (!sInfo.isUseful) {
+        warnBox.textContent = `Atenção: ${sInfo.br} (${sInfo.weekday}) é dia NÃO ÚTIL (${sInfo.reasons.join(" | ")}). O cálculo abaixo ainda exibe a data máxima considerando o encerramento dos 5 dias úteis antes dessa data.`;
+        warnBox.classList.add("show");
+      }
+
+      lastDomResult = findMaxDate(sessionDate, simulateDomicilio);
+      lastDjenResult = findMaxDate(sessionDate, simulateDJEN);
+
+      if (lastDomResult) {
+        const expInfo = getDayInfo(lastDomResult.expDate);
+        document.getElementById("domMaxDate").textContent = expInfo.br;
+        document.getElementById("domWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição`;
+        document.getElementById("domMilestones").innerHTML = `
+          <li><span>Início da ciência (1º dia útil):</span><strong>${toBR(lastDomResult.c1)}</strong></li>
+          <li><span>10º dia corrido da ciência:</span><strong>${toBR(lastDomResult.c10)}</strong></li>
+          <li><span>Finalização da ciência${lastDomResult.prorrogado ? " (prorrogada)" : ""}:</span><strong>${toBR(lastDomResult.finalCiencia)}</strong></li>
+          <li><span>5 dias úteis (Art. 935 CPC):</span><strong>${toBR(lastDomResult.art935[0])} a ${toBR(lastDomResult.art935[4])}</strong></li>
+          <li><span>Sessão liberada a partir de:</span><strong>${toBR(lastDomResult.earliestSession)}</strong></li>
+        `;
+      }
+
+      if (lastDjenResult) {
+        const envInfo = getDayInfo(lastDjenResult.envioDate);
+        document.getElementById("djenMaxDate").textContent = envInfo.br;
+        document.getElementById("djenWeekday").textContent = `${envInfo.weekday} — Data máxima para envio (1º dia útil)`;
+        document.getElementById("djenMilestones").innerHTML = `
+          <li><span>2º dia útil (publicação DJEN):</span><strong>${toBR(lastDjenResult.pubDate)}</strong></li>
+          <li><span>3º dia útil (início Art. 935):</span><strong>${toBR(lastDjenResult.art935[0])}</strong></li>
+          <li><span>5º dia útil (fim Art. 935):</span><strong>${toBR(lastDjenResult.art935[4])}</strong></li>
+          <li><span>Sessão liberada a partir de:</span><strong>${toBR(lastDjenResult.earliestSession)}</strong></li>
+        `;
+      }
+
+      renderTimeline(activeTimeline === "dom" ? lastDomResult : lastDjenResult);
+    }
+
+    function copyMemory(res) {
+      if (!res) return;
+      const lines = [
+        `MEMÓRIA DE CÁLCULO — PAUTA DE SESSÃO (TJPE 2027)`,
+        `Data prevista da sessão: ${toBR(res.sessionDate)} (${getDayInfo(res.sessionDate).weekday})`
+      ];
+      if (res.type === "dom") {
+        lines.push(`Meio: Domicílio Eletrônico`);
+        lines.push(`Data máxima para expedição da intimação: ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
+        lines.push(`- Início da ciência (1º dia útil após expedição): ${toBR(res.c1)}`);
+        lines.push(`- 10º dia corrido da ciência: ${toBR(res.c10)}`);
+        lines.push(`- Finalização da ciência: ${toBR(res.finalCiencia)}${res.prorrogado ? " (prorrogada para o 1º dia útil)" : ""}`);
+        lines.push(`- 5 dias úteis (Art. 935 CPC): ${res.art935.map(toBR).join(", ")}`);
+      } else {
+        lines.push(`Meio: DJEN`);
+        lines.push(`Data máxima para envio (1º dia útil): ${toBR(res.envioDate)} (${getDayInfo(res.envioDate).weekday})`);
+        lines.push(`- Publicação no DJEN (2º dia útil): ${toBR(res.pubDate)}`);
+        lines.push(`- 5 dias úteis (Art. 935 CPC, a partir do 3º dia útil): ${res.art935.map(toBR).join(", ")}`);
+      }
+      lines.push(`Base normativa: Ato nº 1502/2026 (TJPE), Art. 220 e Art. 935 do CPC.`);
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("Memória de cálculo copiada!"));
+    }
+
+    function renderCalendar() {
+      const monthVal = document.getElementById("calMonth").value;
+      const filterVal = document.getElementById("calFilter").value;
+      const body = document.getElementById("calBody");
+      body.innerHTML = "";
+
+      let cur = makeDate(2027, 1, 1);
+      const end = makeDate(2027, 12, 31);
+      while (cur <= end) {
+        const m = cur.getUTCMonth() + 1;
+        if (monthVal === "all" || Number(monthVal) === m) {
+          const info = getDayInfo(cur);
+          const isOnlyWeekend = info.reasons.length === 1 && (info.reasons[0] === "Sábado" || info.reasons[0] === "Domingo");
+          const show =
+            filterVal === "all" ||
+            (filterVal === "non-useful" && !info.isUseful) ||
+            (filterVal === "special" && ((!info.isUseful && !isOnlyWeekend) || info.note));
+
+          if (show) {
+            const tr = document.createElement("tr");
+            tr.className = info.isUseful ? "" : "row-non-useful";
+            tr.innerHTML = `
+              <td>${info.br}</td>
+              <td>${info.weekday}</td>
+              <td><span class="pill ${info.isUseful ? "pill-ok" : "pill-no"}">${info.isUseful ? "Sim" : "Não"}</span></td>
+              <td>${[...info.reasons, info.note].filter(Boolean).join(" | ") || "Dia útil"}</td>
+            `;
+            body.appendChild(tr);
+          }
+        }
+        cur = addDays(cur, 1);
+      }
+    }
+
+    // ======= MÁSCARA DE DATA DD/MM/AAAA =======
+    function applyDateMask(el) {
+      el.addEventListener("input", () => {
+        let v = el.value.replace(/\D/g, "").slice(0, 8);
+        if (v.length >= 5) v = `${v.slice(0,2)}/${v.slice(2,4)}/${v.slice(4)}`;
+        else if (v.length >= 3) v = `${v.slice(0,2)}/${v.slice(2)}`;
+        el.value = v;
+      });
+    }
+
+    applyDateMask(document.getElementById("sessionDate"));
+    applyDateMask(document.getElementById("municipalInput"));
+
+    // ======= EVENTOS UI =======
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("calcBtn").addEventListener("click", runCalculation);
+    document.getElementById("sessionDate").addEventListener("keydown", (e) => { if (e.key === "Enter") runCalculation(); });
+
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("sessionDate").value = btn.dataset.quick;
+        runCalculation();
+      });
+    });
+
+    document.getElementById("addMunicipalBtn").addEventListener("click", () => {
+      const inp = document.getElementById("municipalInput");
+      const dt = parseBR(inp.value);
+      if (!dt) { showToast("Data municipal inválida"); return; }
+      const iso = toISO(dt);
+      if (!municipalHolidays.includes(iso)) {
+        municipalHolidays.push(iso);
+        localStorage.setItem("tjpe_municipal_2027", JSON.stringify(municipalHolidays));
+      }
+      inp.value = "";
+      renderMunicipalChips();
+      runCalculation();
+      renderCalendar();
+    });
+
+    const toggleRecifeEl = document.getElementById("toggleRecife");
+    toggleRecifeEl.checked = includeRecife;
+    toggleRecifeEl.addEventListener("change", () => {
+      includeRecife = toggleRecifeEl.checked;
+      localStorage.setItem("tjpe_recife_2027", String(includeRecife));
+      runCalculation();
+      renderCalendar();
+    });
+
+    document.getElementById("btnShowDomTimeline").onclick = () => { activeTimeline = "dom"; renderTimeline(lastDomResult); document.getElementById("timelineCard").scrollIntoView({ behavior: "smooth" }); };
+    document.getElementById("btnShowDjenTimeline").onclick = () => { activeTimeline = "djen"; renderTimeline(lastDjenResult); document.getElementById("timelineCard").scrollIntoView({ behavior: "smooth" }); };
+    document.getElementById("tlTabDom").onclick = () => { activeTimeline = "dom"; renderTimeline(lastDomResult); };
+    document.getElementById("tlTabDjen").onclick = () => { activeTimeline = "djen"; renderTimeline(lastDjenResult); };
+    document.getElementById("btnCopyDom").onclick = () => copyMemory(lastDomResult);
+    document.getElementById("btnCopyDjen").onclick = () => copyMemory(lastDjenResult);
+
+    document.getElementById("calMonth").addEventListener("change", renderCalendar);
+    document.getElementById("calFilter").addEventListener("change", renderCalendar);
+
+    // ======= PWA: SERVICE WORKER, OFFLINE STATUS E INSTALAÇÃO =======
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    function updateOnlineStatus() {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      if (navigator.onLine) {
+        dot.classList.remove("offline");
+        text.textContent = "Online (Pronto offline)";
+      } else {
+        dot.classList.add("offline");
+        text.textContent = "Modo Offline";
+      }
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    // Dica para iOS Safari quando não estiver rodando em modo standalone
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (isIOS && !isStandalone) {
+      document.getElementById("iosHint").style.display = "flex";
+    }
+    document.getElementById("closeIosHint").onclick = () => {
+      document.getElementById("iosHint").style.display = "none";
+    };
+
+    // Inicialização
+    renderMunicipalChips();
+    runCalculation();
+    renderCalendar();
+  </script>
+</body>
+</html>

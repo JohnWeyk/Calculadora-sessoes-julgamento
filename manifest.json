@@ -1,0 +1,36 @@
+{
+  "name": "Calculadora de Pauta — TJPE 2027",
+  "short_name": "Pauta TJPE",
+  "description": "Calculadora de prazos para inclusão em pauta de sessões virtuais do TJPE (Calendário 2027 — Ato nº 1502/2026 e Art. 220/935 CPC).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f2c59",
+  "lang": "pt-BR",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
