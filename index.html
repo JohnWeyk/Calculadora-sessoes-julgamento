@@ -406,8 +406,6 @@
 
     .pill-ok { background: #d1fae5; color: #065f46; }
     .pill-no { background: #fee2e2; color: #991b1b; }
-    .pill-info { background: #dbeafe; color: #1e40af; }
-    .pill-gold { background: #fef3c7; color: #92400e; }
 
     .rules-list {
       margin: 0;
@@ -520,7 +518,7 @@
         <div class="card result-card djen">
           <div class="result-tag">DJEN — Diário de Justiça Eletrônico Nacional (Req. 1 + Req. 3)</div>
           <div class="result-date" id="djenMaxDate">--/--/----</div>
-          <div class="result-weekday" id="djenWeekday">Data máxima para envio/disponibilização</div>
+          <div class="result-weekday" id="djenWeekday">Data máxima para expedição da intimação (d = 0)</div>
           <ul class="milestones" id="djenMilestones"></ul>
           <div style="display:flex; gap:8px; margin-top:4px;">
             <button class="btn btn-outline btn-sm" id="btnShowDjenTimeline">Ver dia a dia</button>
@@ -608,7 +606,7 @@
         <ul class="rules-list">
           <li><strong>Requisito 1 (Art. 935 do CPC):</strong> intervalo mínimo de 5 (cinco) dias úteis completos entre a publicação/ciência e o início da sessão virtual jurisdicional.</li>
           <li><strong>Requisito 2 + Novo Requisito (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia útil após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia não útil, prorroga-se para o próximo dia útil para finalização da ciência; somente no dia útil subsequente inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
-          <li><strong>Requisito 3 (DJEN):</strong> 1º dia útil = envio/disponibilização; 2º dia útil = publicação no DJEN; 3º dia útil = início da contagem dos 5 dias úteis do Art. 935 do CPC.</li>
+          <li><strong>Requisito 3 (DJEN):</strong> <strong>d = 0</strong> = dia da expedição da intimação; <strong>d = 1 (1º dia útil)</strong> = disponibilização no DJEN; <strong>d = 2 (2º dia útil)</strong> = publicação no DJEN; <strong>d = 3 (3º dia útil)</strong> = início da contagem dos 5 dias úteis previstos no Art. 935 do CPC.</li>
           <li><strong>Suspensão de Prazos (Art. 220 do CPC):</strong> de 20/12 a 20/01 (inclui Dez/2026 e Jan/2027), não correm prazos processuais.</li>
           <li><strong>Calendário TJPE 2027 (Ato nº 1502/2026):</strong> contempla todos os feriados do Art. 1º (com transferências/antecipações de Corpus Christi para 28/05, Cursos Jurídicos para 09/08 e Dia do Servidor para 29/10), feriados forenses/recessos do parágrafo único (COJE e Res. nº 520/2024), 01/11 sem expediente (Art. 4º) e 16/07 opcional para Sede/Recife (Art. 2º).</li>
         </ul>
@@ -621,10 +619,8 @@
   <script>
     // ======= BASE DO CALENDÁRIO (DEZ/2026 + 2027) =======
     const FIXED_EVENTS = {
-      // Dezembro 2026 (suporte para sessões em Jan/2027)
       "2026-12-08": ["Feriado (Nossa Senhora da Conceição e Dia da Justiça)"],
       "2026-12-25": ["Feriado (Natal)"],
-      // Art. 1º Ato 1502/2026 (2027)
       "2027-01-01": ["Feriado (Confraternização Universal)"],
       "2027-02-08": ["Feriado (Carnaval)"],
       "2027-02-09": ["Feriado (Carnaval)"],
@@ -660,14 +656,12 @@
 
     const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
-    // Estado persistido em localStorage
     let municipalHolidays = JSON.parse(localStorage.getItem("tjpe_municipal_2027") || "[]");
     let includeRecife = localStorage.getItem("tjpe_recife_2027") !== "false";
     let lastDomResult = null;
     let lastDjenResult = null;
-    let activeTimeline = "dom";
+    let activeTimeline = "djen";
 
-    // ======= UTILITÁRIOS DE DATA (UTC para evitar fuso horário) =======
     function makeDate(y, m, d) {
       return new Date(Date.UTC(y, m - 1, d));
     }
@@ -765,10 +759,12 @@
       };
     }
 
-    // DJEN (Req. 1 + Req. 3)
-    function simulateDJEN(envioDate) {
-      const pubDate = nextUsefulDay(addDays(envioDate, 1)); // 2º dia útil
-      const startArt935 = nextUsefulDay(addDays(pubDate, 1)); // 3º dia útil
+    // DJEN (Req. 1 + Req. 3 corrigido):
+    // d=0: expedição | d=1 (dia útil): disponibilização | d=2 (dia útil): publicação | d=3 (dia útil): início Art. 935 CPC
+    function simulateDJEN(expDate) {
+      const dispDate = nextUsefulDay(addDays(expDate, 1));  // d=1 (1º dia útil)
+      const pubDate = nextUsefulDay(addDays(dispDate, 1));  // d=2 (2º dia útil)
+      const startArt935 = nextUsefulDay(addDays(pubDate, 1)); // d=3 (3º dia útil)
 
       const art935 = [];
       let cur = startArt935;
@@ -780,7 +776,8 @@
 
       return {
         type: "djen",
-        envioDate,
+        expDate,
+        dispDate,
         pubDate,
         art935,
         earliestSession
@@ -840,7 +837,7 @@
         ? "Auditoria dia a dia — Domicílio Eletrônico"
         : "Auditoria dia a dia — DJEN";
 
-      const start = isDom ? res.expDate : res.envioDate;
+      const start = res.expDate;
       const end = res.sessionDate;
       const art935Map = {};
       res.art935.forEach((d, idx) => { art935Map[toISO(d)] = idx + 1; });
@@ -863,12 +860,14 @@
             rowClass = "row-highlight";
           }
         } else {
-          if (iso === toISO(res.envioDate)) { marco.push("1º dia útil: envio/disponibilização no DJEN"); rowClass = "row-highlight"; }
-          if (iso === toISO(res.pubDate)) { marco.push("2º dia útil: publicação no DJEN"); rowClass = "row-highlight"; }
+          if (iso === toISO(res.expDate)) { marco.push("d = 0: Expedição da intimação"); rowClass = "row-highlight"; }
+          if (iso === toISO(res.dispDate)) { marco.push("d = 1 (dia útil): Disponibilização no DJEN"); rowClass = "row-highlight"; }
+          if (iso === toISO(res.pubDate)) { marco.push("d = 2 (dia útil): Publicação no DJEN"); rowClass = "row-highlight"; }
         }
 
         if (art935Map[iso]) {
-          marco.push(`Art. 935 CPC: ${art935Map[iso]}º de 5 dias úteis`);
+          const prefix = (!isDom && art935Map[iso] === 1) ? "d = 3 (dia útil) • " : "";
+          marco.push(`${prefix}Art. 935 CPC: ${art935Map[iso]}º de 5 dias úteis`);
           rowClass = "row-highlight";
         }
         if (iso === toISO(res.sessionDate)) {
@@ -937,13 +936,14 @@
       }
 
       if (lastDjenResult) {
-        const envInfo = getDayInfo(lastDjenResult.envioDate);
-        document.getElementById("djenMaxDate").textContent = envInfo.br;
-        document.getElementById("djenWeekday").textContent = `${envInfo.weekday} — Data máxima para envio (1º dia útil)`;
+        const expInfo = getDayInfo(lastDjenResult.expDate);
+        document.getElementById("djenMaxDate").textContent = expInfo.br;
+        document.getElementById("djenWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição (d = 0)`;
         document.getElementById("djenMilestones").innerHTML = `
-          <li><span>2º dia útil (publicação DJEN):</span><strong>${toBR(lastDjenResult.pubDate)}</strong></li>
-          <li><span>3º dia útil (início Art. 935):</span><strong>${toBR(lastDjenResult.art935[0])}</strong></li>
-          <li><span>5º dia útil (fim Art. 935):</span><strong>${toBR(lastDjenResult.art935[4])}</strong></li>
+          <li><span>d = 1 (disponibilização DJEN):</span><strong>${toBR(lastDjenResult.dispDate)}</strong></li>
+          <li><span>d = 2 (publicação DJEN):</span><strong>${toBR(lastDjenResult.pubDate)}</strong></li>
+          <li><span>d = 3 (início Art. 935 CPC):</span><strong>${toBR(lastDjenResult.art935[0])}</strong></li>
+          <li><span>5 dias úteis (Art. 935 CPC):</span><strong>${toBR(lastDjenResult.art935[0])} a ${toBR(lastDjenResult.art935[4])}</strong></li>
           <li><span>Sessão liberada a partir de:</span><strong>${toBR(lastDjenResult.earliestSession)}</strong></li>
         `;
       }
@@ -959,16 +959,17 @@
       ];
       if (res.type === "dom") {
         lines.push(`Meio: Domicílio Eletrônico`);
-        lines.push(`Data máxima para expedição da intimação: ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
+        lines.push(`Data máxima para expedição da intimação (d = 0): ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
         lines.push(`- Início da ciência (1º dia útil após expedição): ${toBR(res.c1)}`);
         lines.push(`- 10º dia corrido da ciência: ${toBR(res.c10)}`);
         lines.push(`- Finalização da ciência: ${toBR(res.finalCiencia)}${res.prorrogado ? " (prorrogada para o 1º dia útil)" : ""}`);
         lines.push(`- 5 dias úteis (Art. 935 CPC): ${res.art935.map(toBR).join(", ")}`);
       } else {
         lines.push(`Meio: DJEN`);
-        lines.push(`Data máxima para envio (1º dia útil): ${toBR(res.envioDate)} (${getDayInfo(res.envioDate).weekday})`);
-        lines.push(`- Publicação no DJEN (2º dia útil): ${toBR(res.pubDate)}`);
-        lines.push(`- 5 dias úteis (Art. 935 CPC, a partir do 3º dia útil): ${res.art935.map(toBR).join(", ")}`);
+        lines.push(`Data máxima para expedição da intimação (d = 0): ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
+        lines.push(`- Disponibilização no DJEN (d = 1 útil): ${toBR(res.dispDate)}`);
+        lines.push(`- Publicação no DJEN (d = 2 útil): ${toBR(res.pubDate)}`);
+        lines.push(`- 5 dias úteis (Art. 935 CPC, iniciando em d = 3 útil): ${res.art935.map(toBR).join(", ")}`);
       }
       lines.push(`Base normativa: Ato nº 1502/2026 (TJPE), Art. 220 e Art. 935 do CPC.`);
       navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("Memória de cálculo copiada!"));
@@ -1008,7 +1009,6 @@
       }
     }
 
-    // ======= MÁSCARA DE DATA DD/MM/AAAA =======
     function applyDateMask(el) {
       el.addEventListener("input", () => {
         let v = el.value.replace(/\D/g, "").slice(0, 8);
@@ -1021,7 +1021,6 @@
     applyDateMask(document.getElementById("sessionDate"));
     applyDateMask(document.getElementById("municipalInput"));
 
-    // ======= EVENTOS UI =======
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1075,7 +1074,6 @@
     document.getElementById("calMonth").addEventListener("change", renderCalendar);
     document.getElementById("calFilter").addEventListener("change", renderCalendar);
 
-    // ======= PWA: SERVICE WORKER, OFFLINE STATUS E INSTALAÇÃO =======
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -1113,7 +1111,6 @@
       installBtn.style.display = "none";
     });
 
-    // Dica para iOS Safari quando não estiver rodando em modo standalone
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
     if (isIOS && !isStandalone) {
@@ -1123,7 +1120,6 @@
       document.getElementById("iosHint").style.display = "none";
     };
 
-    // Inicialização
     renderMunicipalChips();
     runCalculation();
     renderCalendar();
