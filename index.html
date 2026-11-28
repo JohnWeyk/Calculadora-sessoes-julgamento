@@ -375,7 +375,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.83rem;
-      min-width: 480px;
+      min-width: 500px;
     }
 
     th, td {
@@ -393,6 +393,7 @@
     }
 
     tr.row-non-useful { background: #fef2f2; color: #7f1d1d; }
+    tr.row-suspensao-exp { background: #fffbeb; color: #78350f; }
     tr.row-highlight { background: #eff6ff; font-weight: 600; }
     tr.row-session { background: #ecfdf5; font-weight: 700; color: #065f46; }
 
@@ -402,9 +403,11 @@
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .pill-ok { background: #d1fae5; color: #065f46; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
     .pill-no { background: #fee2e2; color: #991b1b; }
 
     .rules-list {
@@ -414,7 +417,7 @@
       color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .toast {
@@ -442,7 +445,7 @@
     <div class="header-inner">
       <div class="brand">
         <h1>Calculadora de Pauta — TJPE 2027</h1>
-        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC</p>
+        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC (v3)</p>
       </div>
       <div class="header-actions">
         <span class="badge-offline" id="statusBadge"><span class="dot" id="statusDot"></span><span id="statusText">Online</span></span>
@@ -477,6 +480,7 @@
             <div class="quick-dates">
               <button class="chip" data-quick="28/01/2027">28/01/2027</button>
               <button class="chip" data-quick="29/01/2027">29/01/2027</button>
+              <button class="chip" data-quick="01/02/2027">01/02/2027</button>
               <button class="chip" data-quick="15/03/2027">15/03/2027</button>
               <button class="chip" data-quick="26/07/2027">26/07/2027</button>
             </div>
@@ -504,7 +508,7 @@
       <div class="grid-2" id="resultsArea">
         <!-- Domicílio Eletrônico -->
         <div class="card result-card">
-          <div class="result-tag">Domicílio Eletrônico (Req. 1 + Req. 2 + Novo Req.)</div>
+          <div class="result-tag">Domicílio Eletrônico (Req. 1 + Req. 2)</div>
           <div class="result-date" id="domMaxDate">--/--/----</div>
           <div class="result-weekday" id="domWeekday">Data máxima para expedição da intimação</div>
           <ul class="milestones" id="domMilestones"></ul>
@@ -541,7 +545,7 @@
               <tr>
                 <th>Data</th>
                 <th>Dia</th>
-                <th>Status</th>
+                <th>Regime</th>
                 <th>Marco / Observação</th>
               </tr>
             </thead>
@@ -578,7 +582,7 @@
             <label class="field-label" for="calFilter">Tipo de dia</label>
             <select id="calFilter">
               <option value="special">Feriados, recessos e suspensões</option>
-              <option value="non-useful">Todos os dias não úteis (incl. sáb/dom)</option>
+              <option value="non-useful">Todos sem contagem de prazo em dias úteis</option>
               <option value="all">Todos os 365 dias</option>
             </select>
           </div>
@@ -589,7 +593,7 @@
               <tr>
                 <th>Data</th>
                 <th>Dia</th>
-                <th>Útil?</th>
+                <th>Regime</th>
                 <th>Classificação</th>
               </tr>
             </thead>
@@ -602,12 +606,12 @@
     <!-- ABA 3: REGRAS -->
     <section class="tab-panel" id="tab-rules">
       <div class="card">
-        <h2>Premissas Normativas Implementadas</h2>
+        <h2>Premissas Normativas Implementadas (v3)</h2>
         <ul class="rules-list">
-          <li><strong>Requisito 1 (Art. 935 do CPC):</strong> intervalo mínimo de 5 (cinco) dias úteis completos entre a publicação/ciência e o início da sessão virtual jurisdicional.</li>
-          <li><strong>Requisito 2 + Novo Requisito (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia útil após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia não útil, prorroga-se para o próximo dia útil para finalização da ciência; somente no dia útil subsequente inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
-          <li><strong>Requisito 3 (DJEN):</strong> <strong>d = 0</strong> = dia da expedição da intimação; <strong>d = 1 (1º dia útil)</strong> = disponibilização no DJEN; <strong>d = 2 (2º dia útil)</strong> = publicação no DJEN; <strong>d = 3 (3º dia útil)</strong> = início da contagem dos 5 dias úteis previstos no Art. 935 do CPC.</li>
-          <li><strong>Suspensão de Prazos (Art. 220 do CPC):</strong> de 20/12 a 20/01 (inclui Dez/2026 e Jan/2027), não correm prazos processuais.</li>
+          <li><strong>Requisito 1 (Art. 935 do CPC):</strong> intervalo mínimo de 5 (cinco) dias úteis completos entre a publicação/ciência e o início da sessão virtual jurisdicional. Prazos em dias úteis <strong>não</strong> são contabilizados durante a suspensão do Art. 220 do CPC.</li>
+          <li><strong>Requisito 2 (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia com expediente forense após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia sem expediente (sábado, domingo, feriado ou recesso), prorroga-se para o próximo dia com expediente para finalização da ciência; somente no dia útil subsequente (sem suspensão do Art. 220) inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
+          <li><strong>Requisito 3 (DJEN):</strong> <strong>d = 0</strong> = dia da expedição da intimação (com expediente); <strong>d = 1</strong> = 1º dia de expediente seguinte (disponibilização no DJEN); <strong>d = 2</strong> = 2º dia de expediente seguinte (publicação no DJEN); <strong>d = 3</strong> = início da contagem dos 5 dias úteis previstos no Art. 935 do CPC (apenas em dias úteis sem suspensão do Art. 220).</li>
+          <li><strong>Regime Especial de Janeiro/2027 (07, 08, 11, 12, 13, 14, 15, 18, 19 e 20/01):</strong> nesses dias há <strong>expediente forense normal</strong> com suspensão de prazos apenas pelo Art. 220 do CPC. Portanto, é possível expedir intimações (DJEN e Domicílio Eletrônico), disponibilizar/publicar no DJEN e iniciar/transcorrer o prazo de 10 dias corridos de ciência. Apenas os prazos contados em dias úteis (Art. 935 do CPC) ficam suspensos até 20/01, iniciando em 21/01/2027.</li>
           <li><strong>Calendário TJPE 2027 (Ato nº 1502/2026):</strong> contempla todos os feriados do Art. 1º (com transferências/antecipações de Corpus Christi para 28/05, Cursos Jurídicos para 09/08 e Dia do Servidor para 29/10), feriados forenses/recessos do parágrafo único (COJE e Res. nº 520/2024), 01/11 sem expediente (Art. 4º) e 16/07 opcional para Sede/Recife (Art. 2º).</li>
         </ul>
       </div>
@@ -660,7 +664,7 @@
     let includeRecife = localStorage.getItem("tjpe_recife_2027") !== "false";
     let lastDomResult = null;
     let lastDjenResult = null;
-    let activeTimeline = "djen";
+    let activeTimeline = "dom";
 
     function makeDate(y, m, d) {
       return new Date(Date.UTC(y, m - 1, d));
@@ -702,50 +706,75 @@
     function getDayInfo(dt) {
       const iso = toISO(dt);
       const wd = dt.getUTCDay();
-      const reasons = [];
+      const noExpReasons = [];
 
-      if (wd === 6) reasons.push("Sábado");
-      if (wd === 0) reasons.push("Domingo");
-      if (FIXED_EVENTS[iso]) reasons.push(...FIXED_EVENTS[iso]);
-      if (RECESSO_FORENSE.has(iso)) reasons.push("Feriado forense / Recesso (COJE e Res. nº 520/2024)");
-      if (iso === "2027-07-16" && includeRecife) reasons.push("Feriado municipal - Sede TJPE e Comarca do Recife (N. Sra. do Carmo)");
-      if (municipalHolidays.includes(iso)) reasons.push("Feriado municipal informado");
-      if (isSuspensaoCPC(dt)) reasons.push("Suspensão de prazos (Art. 220 do CPC)");
+      if (wd === 6) noExpReasons.push("Sábado");
+      if (wd === 0) noExpReasons.push("Domingo");
+      if (FIXED_EVENTS[iso]) noExpReasons.push(...FIXED_EVENTS[iso]);
+      if (RECESSO_FORENSE.has(iso)) noExpReasons.push("Feriado forense / Recesso (COJE e Res. nº 520/2024)");
+      if (iso === "2027-07-16" && includeRecife) noExpReasons.push("Feriado municipal - Sede TJPE e Comarca do Recife (N. Sra. do Carmo)");
+      if (municipalHolidays.includes(iso)) noExpReasons.push("Feriado municipal informado");
 
-      const note = iso === "2027-02-05" ? "Expediente normal (trabalho remoto no Palácio da Justiça e Fóruns Paula Batista/Thomaz de Aquino - Art. 3º)" : "";
+      const suspensaoCPC = isSuspensaoCPC(dt);
+      const hasExpediente = noExpReasons.length === 0;
+      const isUsefulForPrazo = hasExpediente && !suspensaoCPC;
+      const isExpWithSuspensao = hasExpediente && suspensaoCPC;
+
+      const reasons = [...noExpReasons];
+      if (suspensaoCPC) reasons.push("Suspensão de prazos em dias úteis (Art. 220 do CPC)");
+
+      const note = iso === "2027-02-05"
+        ? "Expediente normal (trabalho remoto no Palácio da Justiça e Fóruns Paula Batista/Thomaz de Aquino - Art. 3º)"
+        : (isExpWithSuspensao ? "Expediente normal: permite expedição, DJEN e contagem de 10 dias corridos." : "");
 
       return {
         dt,
         iso,
         br: toBR(dt),
         weekday: WEEKDAYS[wd],
-        isUseful: reasons.length === 0,
+        hasExpediente,
+        suspensaoCPC,
+        isUsefulForPrazo,
+        isExpWithSuspensao,
+        noExpReasons,
         reasons,
         note
       };
     }
 
-    function nextUsefulDay(dt) {
+    // Próximo dia com expediente forense (inclui 07 a 20/01/2027)
+    function nextExpedienteDay(dt) {
       let cur = dt;
-      while (!getDayInfo(cur).isUseful) cur = addDays(cur, 1);
+      while (!getDayInfo(cur).hasExpediente) cur = addDays(cur, 1);
       return cur;
     }
 
-    // ======= MOTORES DE SIMULAÇÃO =======
-    // Domicílio Eletrônico (Req. 1 + Req. 2 + Novo Requisito)
+    // Próximo dia útil para contagem de prazos em dias úteis (exclui Art. 220 CPC)
+    function nextUsefulPrazoDay(dt) {
+      let cur = dt;
+      while (!getDayInfo(cur).isUsefulForPrazo) cur = addDays(cur, 1);
+      return cur;
+    }
+
+    // ======= MOTORES DE SIMULAÇÃO (v3) =======
+    // Domicílio Eletrônico:
+    // - Expedição (d=0): dia com expediente forense
+    // - Início dos 10 dias corridos: 1º dia com expediente após expedição
+    // - Se 10º dia corrido cair em dia sem expediente, prorroga para o próximo dia com expediente
+    // - Art. 935 CPC (5 dias úteis): apenas em dias úteis SEM suspensão do Art. 220
     function simulateDomicilio(expDate) {
-      const c1 = nextUsefulDay(addDays(expDate, 1));
+      const c1 = nextExpedienteDay(addDays(expDate, 1));
       const c10 = addDays(c1, 9);
-      const finalCiencia = nextUsefulDay(c10);
+      const finalCiencia = nextExpedienteDay(c10);
       const prorrogado = toISO(finalCiencia) !== toISO(c10);
 
       const art935 = [];
-      let cur = nextUsefulDay(addDays(finalCiencia, 1));
+      let cur = nextUsefulPrazoDay(addDays(finalCiencia, 1));
       while (art935.length < 5) {
-        if (getDayInfo(cur).isUseful) art935.push(cur);
+        if (getDayInfo(cur).isUsefulForPrazo) art935.push(cur);
         cur = addDays(cur, 1);
       }
-      const earliestSession = nextUsefulDay(addDays(art935[4], 1));
+      const earliestSession = nextUsefulPrazoDay(addDays(art935[4], 1));
 
       return {
         type: "dom",
@@ -759,20 +788,23 @@
       };
     }
 
-    // DJEN (Req. 1 + Req. 3 corrigido):
-    // d=0: expedição | d=1 (dia útil): disponibilização | d=2 (dia útil): publicação | d=3 (dia útil): início Art. 935 CPC
+    // DJEN:
+    // - d=0: expedição (dia com expediente forense)
+    // - d=1: disponibilização (próximo dia com expediente forense)
+    // - d=2: publicação (próximo dia com expediente forense)
+    // - d=3: início dos 5 dias úteis Art. 935 CPC (apenas dias úteis SEM suspensão do Art. 220)
     function simulateDJEN(expDate) {
-      const dispDate = nextUsefulDay(addDays(expDate, 1));  // d=1 (1º dia útil)
-      const pubDate = nextUsefulDay(addDays(dispDate, 1));  // d=2 (2º dia útil)
-      const startArt935 = nextUsefulDay(addDays(pubDate, 1)); // d=3 (3º dia útil)
+      const dispDate = nextExpedienteDay(addDays(expDate, 1));
+      const pubDate = nextExpedienteDay(addDays(dispDate, 1));
+      const startArt935 = nextUsefulPrazoDay(addDays(pubDate, 1));
 
       const art935 = [];
       let cur = startArt935;
       while (art935.length < 5) {
-        if (getDayInfo(cur).isUseful) art935.push(cur);
+        if (getDayInfo(cur).isUsefulForPrazo) art935.push(cur);
         cur = addDays(cur, 1);
       }
-      const earliestSession = nextUsefulDay(addDays(art935[4], 1));
+      const earliestSession = nextUsefulPrazoDay(addDays(art935[4], 1));
 
       return {
         type: "djen",
@@ -788,7 +820,7 @@
       const minLimit = makeDate(2026, 11, 1);
       let candidate = addDays(sessionDate, -1);
       while (candidate >= minLimit) {
-        if (getDayInfo(candidate).isUseful) {
+        if (getDayInfo(candidate).hasExpediente) {
           const sim = simFn(candidate);
           if (sim.art935[4] < sessionDate) {
             return { ...sim, sessionDate };
@@ -805,6 +837,12 @@
       t.textContent = msg;
       t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function getStatusPillHTML(info) {
+      if (info.isUsefulForPrazo) return '<span class="pill pill-ok">Útil</span>';
+      if (info.isExpWithSuspensao) return '<span class="pill pill-warn">Exp. (Art. 220)</span>';
+      return '<span class="pill pill-no">Não útil</span>';
     }
 
     function renderMunicipalChips() {
@@ -847,7 +885,7 @@
         const info = getDayInfo(cur);
         const iso = info.iso;
         let marco = [];
-        let rowClass = info.isUseful ? "" : "row-non-useful";
+        let rowClass = info.isUsefulForPrazo ? "" : (info.isExpWithSuspensao ? "row-suspensao-exp" : "row-non-useful");
 
         if (isDom) {
           if (iso === toISO(res.expDate)) { marco.push("Expedição no Domicílio Eletrônico (d = 0)"); rowClass = "row-highlight"; }
@@ -856,17 +894,17 @@
             marco.push(`Prazo de ciência: ${diff}º de 10 dias corridos`);
           }
           if (iso === toISO(res.finalCiencia)) {
-            marco.push(res.prorrogado ? "Prorrogação: finalização da ciência (1º dia útil)" : "Finalização do prazo de ciência");
+            marco.push(res.prorrogado ? "Prorrogação: finalização da ciência (1º dia de expediente)" : "Finalização do prazo de ciência");
             rowClass = "row-highlight";
           }
         } else {
           if (iso === toISO(res.expDate)) { marco.push("d = 0: Expedição da intimação"); rowClass = "row-highlight"; }
-          if (iso === toISO(res.dispDate)) { marco.push("d = 1 (dia útil): Disponibilização no DJEN"); rowClass = "row-highlight"; }
-          if (iso === toISO(res.pubDate)) { marco.push("d = 2 (dia útil): Publicação no DJEN"); rowClass = "row-highlight"; }
+          if (iso === toISO(res.dispDate)) { marco.push("d = 1: Disponibilização no DJEN"); rowClass = "row-highlight"; }
+          if (iso === toISO(res.pubDate)) { marco.push("d = 2: Publicação no DJEN"); rowClass = "row-highlight"; }
         }
 
         if (art935Map[iso]) {
-          const prefix = (!isDom && art935Map[iso] === 1) ? "d = 3 (dia útil) • " : "";
+          const prefix = (!isDom && art935Map[iso] === 1) ? "d = 3 (1º dia útil pós-suspensão) • " : "";
           marco.push(`${prefix}Art. 935 CPC: ${art935Map[iso]}º de 5 dias úteis`);
           rowClass = "row-highlight";
         }
@@ -878,14 +916,14 @@
         const obsParts = [];
         if (marco.length) obsParts.push(`<strong>${marco.join(" • ")}</strong>`);
         if (info.reasons.length) obsParts.push(info.reasons.join(" | "));
-        if (info.note) obsParts.push(info.note);
+        if (info.note && !info.isExpWithSuspensao) obsParts.push(info.note);
 
         const tr = document.createElement("tr");
         tr.className = rowClass;
         tr.innerHTML = `
           <td>${info.br}</td>
           <td>${info.weekday}</td>
-          <td><span class="pill ${info.isUseful ? "pill-ok" : "pill-no"}">${info.isUseful ? "Útil" : "Não útil"}</span></td>
+          <td>${getStatusPillHTML(info)}</td>
           <td>${obsParts.join("<br>") || "Dia útil regular"}</td>
         `;
         body.appendChild(tr);
@@ -914,8 +952,8 @@
       }
 
       const sInfo = getDayInfo(sessionDate);
-      if (!sInfo.isUseful) {
-        warnBox.textContent = `Atenção: ${sInfo.br} (${sInfo.weekday}) é dia NÃO ÚTIL (${sInfo.reasons.join(" | ")}). O cálculo abaixo ainda exibe a data máxima considerando o encerramento dos 5 dias úteis antes dessa data.`;
+      if (!sInfo.isUsefulForPrazo) {
+        warnBox.textContent = `Atenção: ${sInfo.br} (${sInfo.weekday}) está em regime de não contagem de prazos em dias úteis (${sInfo.reasons.join(" | ")}). O cálculo abaixo ainda exibe a data máxima considerando o encerramento dos 5 dias úteis antes dessa data.`;
         warnBox.classList.add("show");
       }
 
@@ -925,9 +963,9 @@
       if (lastDomResult) {
         const expInfo = getDayInfo(lastDomResult.expDate);
         document.getElementById("domMaxDate").textContent = expInfo.br;
-        document.getElementById("domWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição`;
+        document.getElementById("domWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição${expInfo.isExpWithSuspensao ? " (expediente c/ Art. 220)" : ""}`;
         document.getElementById("domMilestones").innerHTML = `
-          <li><span>Início da ciência (1º dia útil):</span><strong>${toBR(lastDomResult.c1)}</strong></li>
+          <li><span>Início da ciência (1º dia expediente):</span><strong>${toBR(lastDomResult.c1)}</strong></li>
           <li><span>10º dia corrido da ciência:</span><strong>${toBR(lastDomResult.c10)}</strong></li>
           <li><span>Finalização da ciência${lastDomResult.prorrogado ? " (prorrogada)" : ""}:</span><strong>${toBR(lastDomResult.finalCiencia)}</strong></li>
           <li><span>5 dias úteis (Art. 935 CPC):</span><strong>${toBR(lastDomResult.art935[0])} a ${toBR(lastDomResult.art935[4])}</strong></li>
@@ -938,7 +976,7 @@
       if (lastDjenResult) {
         const expInfo = getDayInfo(lastDjenResult.expDate);
         document.getElementById("djenMaxDate").textContent = expInfo.br;
-        document.getElementById("djenWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição (d = 0)`;
+        document.getElementById("djenWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição (d = 0)${expInfo.isExpWithSuspensao ? " (expediente c/ Art. 220)" : ""}`;
         document.getElementById("djenMilestones").innerHTML = `
           <li><span>d = 1 (disponibilização DJEN):</span><strong>${toBR(lastDjenResult.dispDate)}</strong></li>
           <li><span>d = 2 (publicação DJEN):</span><strong>${toBR(lastDjenResult.pubDate)}</strong></li>
@@ -960,16 +998,16 @@
       if (res.type === "dom") {
         lines.push(`Meio: Domicílio Eletrônico`);
         lines.push(`Data máxima para expedição da intimação (d = 0): ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
-        lines.push(`- Início da ciência (1º dia útil após expedição): ${toBR(res.c1)}`);
+        lines.push(`- Início da ciência (1º dia de expediente após expedição): ${toBR(res.c1)}`);
         lines.push(`- 10º dia corrido da ciência: ${toBR(res.c10)}`);
-        lines.push(`- Finalização da ciência: ${toBR(res.finalCiencia)}${res.prorrogado ? " (prorrogada para o 1º dia útil)" : ""}`);
+        lines.push(`- Finalização da ciência: ${toBR(res.finalCiencia)}${res.prorrogado ? " (prorrogada para o próximo dia de expediente)" : ""}`);
         lines.push(`- 5 dias úteis (Art. 935 CPC): ${res.art935.map(toBR).join(", ")}`);
       } else {
         lines.push(`Meio: DJEN`);
         lines.push(`Data máxima para expedição da intimação (d = 0): ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
-        lines.push(`- Disponibilização no DJEN (d = 1 útil): ${toBR(res.dispDate)}`);
-        lines.push(`- Publicação no DJEN (d = 2 útil): ${toBR(res.pubDate)}`);
-        lines.push(`- 5 dias úteis (Art. 935 CPC, iniciando em d = 3 útil): ${res.art935.map(toBR).join(", ")}`);
+        lines.push(`- Disponibilização no DJEN (d = 1): ${toBR(res.dispDate)}`);
+        lines.push(`- Publicação no DJEN (d = 2): ${toBR(res.pubDate)}`);
+        lines.push(`- 5 dias úteis (Art. 935 CPC, a partir de d = 3 útil): ${res.art935.map(toBR).join(", ")}`);
       }
       lines.push(`Base normativa: Ato nº 1502/2026 (TJPE), Art. 220 e Art. 935 do CPC.`);
       navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("Memória de cálculo copiada!"));
@@ -990,16 +1028,16 @@
           const isOnlyWeekend = info.reasons.length === 1 && (info.reasons[0] === "Sábado" || info.reasons[0] === "Domingo");
           const show =
             filterVal === "all" ||
-            (filterVal === "non-useful" && !info.isUseful) ||
-            (filterVal === "special" && ((!info.isUseful && !isOnlyWeekend) || info.note));
+            (filterVal === "non-useful" && !info.isUsefulForPrazo) ||
+            (filterVal === "special" && ((!info.isUsefulForPrazo && !isOnlyWeekend) || info.note));
 
           if (show) {
             const tr = document.createElement("tr");
-            tr.className = info.isUseful ? "" : "row-non-useful";
+            tr.className = info.isUsefulForPrazo ? "" : (info.isExpWithSuspensao ? "row-suspensao-exp" : "row-non-useful");
             tr.innerHTML = `
               <td>${info.br}</td>
               <td>${info.weekday}</td>
-              <td><span class="pill ${info.isUseful ? "pill-ok" : "pill-no"}">${info.isUseful ? "Sim" : "Não"}</span></td>
+              <td>${getStatusPillHTML(info)}</td>
               <td>${[...info.reasons, info.note].filter(Boolean).join(" | ") || "Dia útil"}</td>
             `;
             body.appendChild(tr);
