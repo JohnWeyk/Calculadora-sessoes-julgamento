@@ -445,7 +445,7 @@
     <div class="header-inner">
       <div class="brand">
         <h1>Calculadora de Pauta — TJPE 2027</h1>
-        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC (v3)</p>
+        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC (v4)</p>
       </div>
       <div class="header-actions">
         <span class="badge-offline" id="statusBadge"><span class="dot" id="statusDot"></span><span id="statusText">Online</span></span>
@@ -606,12 +606,12 @@
     <!-- ABA 3: REGRAS -->
     <section class="tab-panel" id="tab-rules">
       <div class="card">
-        <h2>Premissas Normativas Implementadas (v3)</h2>
+        <h2>Premissas Normativas Implementadas (v4)</h2>
         <ul class="rules-list">
           <li><strong>Requisito 1 (Art. 935 do CPC):</strong> intervalo mínimo de 5 (cinco) dias úteis completos entre a publicação/ciência e o início da sessão virtual jurisdicional. Prazos em dias úteis <strong>não</strong> são contabilizados durante a suspensão do Art. 220 do CPC.</li>
-          <li><strong>Requisito 2 (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia com expediente forense após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia sem expediente (sábado, domingo, feriado ou recesso), prorroga-se para o próximo dia com expediente para finalização da ciência; somente no dia útil subsequente (sem suspensão do Art. 220) inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
+          <li><strong>Requisito 2 (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia com expediente forense após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia sem expediente (sábado, domingo, feriado ou recesso) <strong>ou durante a suspensão do Art. 220 do CPC (20/12 a 20/01)</strong>, prorroga-se para o próximo dia útil sem suspensão (ex.: 21/01/2027) para finalização da ciência; somente no dia útil subsequente (ex.: 22/01/2027) inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
           <li><strong>Requisito 3 (DJEN):</strong> <strong>d = 0</strong> = dia da expedição da intimação (com expediente); <strong>d = 1</strong> = 1º dia de expediente seguinte (disponibilização no DJEN); <strong>d = 2</strong> = 2º dia de expediente seguinte (publicação no DJEN); <strong>d = 3</strong> = início da contagem dos 5 dias úteis previstos no Art. 935 do CPC (apenas em dias úteis sem suspensão do Art. 220).</li>
-          <li><strong>Regime Especial de Janeiro/2027 (07, 08, 11, 12, 13, 14, 15, 18, 19 e 20/01):</strong> nesses dias há <strong>expediente forense normal</strong> com suspensão de prazos apenas pelo Art. 220 do CPC. Portanto, é possível expedir intimações (DJEN e Domicílio Eletrônico), disponibilizar/publicar no DJEN e iniciar/transcorrer o prazo de 10 dias corridos de ciência. Apenas os prazos contados em dias úteis (Art. 935 do CPC) ficam suspensos até 20/01, iniciando em 21/01/2027.</li>
+          <li><strong>Regime Especial de Janeiro/2027 (07, 08, 11, 12, 13, 14, 15, 18, 19 e 20/01):</strong> nesses dias há <strong>expediente forense normal</strong> com suspensão de prazos apenas pelo Art. 220 do CPC. É possível expedir intimações (DJEN e Domicílio Eletrônico), disponibilizar/publicar no DJEN e iniciar/transcorrer o prazo de 10 dias corridos de ciência. Porém, se o 10º dia de ciência cair nesse período (20/12 a 20/01), a finalização se prorroga para 21/01 e os 5 dias úteis do Art. 935 do CPC só iniciam em 22/01/2027.</li>
           <li><strong>Calendário TJPE 2027 (Ato nº 1502/2026):</strong> contempla todos os feriados do Art. 1º (com transferências/antecipações de Corpus Christi para 28/05, Cursos Jurídicos para 09/08 e Dia do Servidor para 29/10), feriados forenses/recessos do parágrafo único (COJE e Res. nº 520/2024), 01/11 sem expediente (Art. 4º) e 16/07 opcional para Sede/Recife (Art. 2º).</li>
         </ul>
       </div>
@@ -742,30 +742,29 @@
       };
     }
 
-    // Próximo dia com expediente forense (inclui 07 a 20/01/2027)
     function nextExpedienteDay(dt) {
       let cur = dt;
       while (!getDayInfo(cur).hasExpediente) cur = addDays(cur, 1);
       return cur;
     }
 
-    // Próximo dia útil para contagem de prazos em dias úteis (exclui Art. 220 CPC)
     function nextUsefulPrazoDay(dt) {
       let cur = dt;
       while (!getDayInfo(cur).isUsefulForPrazo) cur = addDays(cur, 1);
       return cur;
     }
 
-    // ======= MOTORES DE SIMULAÇÃO (v3) =======
+    // ======= MOTORES DE SIMULAÇÃO (v4) =======
     // Domicílio Eletrônico:
     // - Expedição (d=0): dia com expediente forense
     // - Início dos 10 dias corridos: 1º dia com expediente após expedição
-    // - Se 10º dia corrido cair em dia sem expediente, prorroga para o próximo dia com expediente
-    // - Art. 935 CPC (5 dias úteis): apenas em dias úteis SEM suspensão do Art. 220
+    // - Se 10º dia corrido cair em dia sem expediente OU na suspensão Art. 220 (20/12 a 20/01),
+    //   prorroga a finalização da ciência para o próximo dia útil sem suspensão (ex: 21/01/2027),
+    //   iniciando o Art. 935 CPC no dia útil seguinte (ex: 22/01/2027).
     function simulateDomicilio(expDate) {
       const c1 = nextExpedienteDay(addDays(expDate, 1));
       const c10 = addDays(c1, 9);
-      const finalCiencia = nextExpedienteDay(c10);
+      const finalCiencia = nextUsefulPrazoDay(c10);
       const prorrogado = toISO(finalCiencia) !== toISO(c10);
 
       const art935 = [];
@@ -894,7 +893,7 @@
             marco.push(`Prazo de ciência: ${diff}º de 10 dias corridos`);
           }
           if (iso === toISO(res.finalCiencia)) {
-            marco.push(res.prorrogado ? "Prorrogação: finalização da ciência (1º dia de expediente)" : "Finalização do prazo de ciência");
+            marco.push(res.prorrogado ? "Prorrogação: finalização da ciência (1º dia útil sem suspensão)" : "Finalização do prazo de ciência");
             rowClass = "row-highlight";
           }
         } else {
@@ -1000,7 +999,7 @@
         lines.push(`Data máxima para expedição da intimação (d = 0): ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
         lines.push(`- Início da ciência (1º dia de expediente após expedição): ${toBR(res.c1)}`);
         lines.push(`- 10º dia corrido da ciência: ${toBR(res.c10)}`);
-        lines.push(`- Finalização da ciência: ${toBR(res.finalCiencia)}${res.prorrogado ? " (prorrogada para o próximo dia de expediente)" : ""}`);
+        lines.push(`- Finalização da ciência: ${toBR(res.finalCiencia)}${res.prorrogado ? " (prorrogada para o 1º dia útil sem suspensão)" : ""}`);
         lines.push(`- 5 dias úteis (Art. 935 CPC): ${res.art935.map(toBR).join(", ")}`);
       } else {
         lines.push(`Meio: DJEN`);
