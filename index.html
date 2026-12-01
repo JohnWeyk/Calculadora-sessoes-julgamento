@@ -445,7 +445,7 @@
     <div class="header-inner">
       <div class="brand">
         <h1>Calculadora de Pauta — TJPE 2027</h1>
-        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC (v4)</p>
+        <p>Ato nº 1502/2026 • Art. 220 e Art. 935 do CPC (v5)</p>
       </div>
       <div class="header-actions">
         <span class="badge-offline" id="statusBadge"><span class="dot" id="statusDot"></span><span id="statusText">Online</span></span>
@@ -533,7 +533,7 @@
 
       <div class="card" id="timelineCard">
         <h2>
-          <span id="timelineTitle">Auditoria dia a dia — Domicílio Eletrônico</span>
+          <span id="timelineTitle">Auditoria dia a dia — DJEN</span>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-secondary btn-sm" id="tlTabDom">Domicílio</button>
             <button class="btn btn-secondary btn-sm" id="tlTabDjen">DJEN</button>
@@ -606,12 +606,12 @@
     <!-- ABA 3: REGRAS -->
     <section class="tab-panel" id="tab-rules">
       <div class="card">
-        <h2>Premissas Normativas Implementadas (v4)</h2>
+        <h2>Premissas Normativas Implementadas (v5)</h2>
         <ul class="rules-list">
           <li><strong>Requisito 1 (Art. 935 do CPC):</strong> intervalo mínimo de 5 (cinco) dias úteis completos entre a publicação/ciência e o início da sessão virtual jurisdicional. Prazos em dias úteis <strong>não</strong> são contabilizados durante a suspensão do Art. 220 do CPC.</li>
           <li><strong>Requisito 2 (Domicílio Eletrônico):</strong> a contagem do prazo de ciência de 10 (dez) dias corridos inicia no <strong>1º dia com expediente forense após a expedição da intimação</strong>. Caso o 10º dia corrido recaia em dia sem expediente (sábado, domingo, feriado ou recesso) <strong>ou durante a suspensão do Art. 220 do CPC (20/12 a 20/01)</strong>, prorroga-se para o próximo dia útil sem suspensão (ex.: 21/01/2027) para finalização da ciência; somente no dia útil subsequente (ex.: 22/01/2027) inicia-se a contagem dos 5 dias úteis do Art. 935 do CPC.</li>
-          <li><strong>Requisito 3 (DJEN):</strong> <strong>d = 0</strong> = dia da expedição da intimação (com expediente); <strong>d = 1</strong> = 1º dia de expediente seguinte (disponibilização no DJEN); <strong>d = 2</strong> = 2º dia de expediente seguinte (publicação no DJEN); <strong>d = 3</strong> = início da contagem dos 5 dias úteis previstos no Art. 935 do CPC (apenas em dias úteis sem suspensão do Art. 220).</li>
-          <li><strong>Regime Especial de Janeiro/2027 (07, 08, 11, 12, 13, 14, 15, 18, 19 e 20/01):</strong> nesses dias há <strong>expediente forense normal</strong> com suspensão de prazos apenas pelo Art. 220 do CPC. É possível expedir intimações (DJEN e Domicílio Eletrônico), disponibilizar/publicar no DJEN e iniciar/transcorrer o prazo de 10 dias corridos de ciência. Porém, se o 10º dia de ciência cair nesse período (20/12 a 20/01), a finalização se prorroga para 21/01 e os 5 dias úteis do Art. 935 do CPC só iniciam em 22/01/2027.</li>
+          <li><strong>Requisito 3 (DJEN):</strong> <strong>d = 0</strong> = dia da expedição da intimação (com expediente); <strong>d = 1</strong> = 1º dia de expediente seguinte (disponibilização no DJEN); <strong>d = 2</strong> = 2º dia de expediente seguinte (publicação no DJEN). <strong>Regra de prorrogação (v5):</strong> caso a data de publicação prevista recaia no período de suspensão do Art. 220 do CPC (<strong>20/12 a 20/01</strong>), a data efetiva de publicação será o próximo dia útil sem suspensão (ex.: <strong>21/01/2027</strong>), iniciando-se a contagem dos 5 dias úteis do Art. 935 do CPC somente no dia útil subsequente (ex.: <strong>22/01/2027</strong>).</li>
+          <li><strong>Regime Especial de Janeiro/2027 (07, 08, 11, 12, 13, 14, 15, 18, 19 e 20/01):</strong> nesses dias há <strong>expediente forense normal</strong> com suspensão de prazos apenas pelo Art. 220 do CPC. É possível expedir intimações (DJEN e Domicílio Eletrônico), disponibilizar no DJEN e iniciar/transcorrer o prazo de 10 dias corridos de ciência. Porém, tanto o encerramento da ciência (Domicílio) quanto a publicação efetiva (DJEN) que recaiam entre 20/12 e 20/01 prorrogam-se para 21/01, iniciando o prazo do Art. 935 do CPC em 22/01/2027.</li>
           <li><strong>Calendário TJPE 2027 (Ato nº 1502/2026):</strong> contempla todos os feriados do Art. 1º (com transferências/antecipações de Corpus Christi para 28/05, Cursos Jurídicos para 09/08 e Dia do Servidor para 29/10), feriados forenses/recessos do parágrafo único (COJE e Res. nº 520/2024), 01/11 sem expediente (Art. 4º) e 16/07 opcional para Sede/Recife (Art. 2º).</li>
         </ul>
       </div>
@@ -664,7 +664,7 @@
     let includeRecife = localStorage.getItem("tjpe_recife_2027") !== "false";
     let lastDomResult = null;
     let lastDjenResult = null;
-    let activeTimeline = "dom";
+    let activeTimeline = "djen";
 
     function makeDate(y, m, d) {
       return new Date(Date.UTC(y, m - 1, d));
@@ -725,7 +725,7 @@
 
       const note = iso === "2027-02-05"
         ? "Expediente normal (trabalho remoto no Palácio da Justiça e Fóruns Paula Batista/Thomaz de Aquino - Art. 3º)"
-        : (isExpWithSuspensao ? "Expediente normal: permite expedição, DJEN e contagem de 10 dias corridos." : "");
+        : (isExpWithSuspensao ? "Expediente normal: permite expedição, disponibilização no DJEN e contagem de 10 dias corridos." : "");
 
       return {
         dt,
@@ -754,13 +754,8 @@
       return cur;
     }
 
-    // ======= MOTORES DE SIMULAÇÃO (v4) =======
-    // Domicílio Eletrônico:
-    // - Expedição (d=0): dia com expediente forense
-    // - Início dos 10 dias corridos: 1º dia com expediente após expedição
-    // - Se 10º dia corrido cair em dia sem expediente OU na suspensão Art. 220 (20/12 a 20/01),
-    //   prorroga a finalização da ciência para o próximo dia útil sem suspensão (ex: 21/01/2027),
-    //   iniciando o Art. 935 CPC no dia útil seguinte (ex: 22/01/2027).
+    // ======= MOTORES DE SIMULAÇÃO (v5) =======
+    // Domicílio Eletrônico (v4/v5):
     function simulateDomicilio(expDate) {
       const c1 = nextExpedienteDay(addDays(expDate, 1));
       const c10 = addDays(c1, 9);
@@ -787,14 +782,18 @@
       };
     }
 
-    // DJEN:
+    // DJEN (v5):
     // - d=0: expedição (dia com expediente forense)
     // - d=1: disponibilização (próximo dia com expediente forense)
-    // - d=2: publicação (próximo dia com expediente forense)
-    // - d=3: início dos 5 dias úteis Art. 935 CPC (apenas dias úteis SEM suspensão do Art. 220)
+    // - d=2: publicação prevista (próximo dia com expediente forense)
+    //   -> Se recair na suspensão Art. 220 (20/12 a 20/01), a data efetiva de publicação
+    //      passa a ser o 1º dia útil sem suspensão (ex.: 21/01/2027).
+    // - d=3: início dos 5 dias úteis Art. 935 CPC no dia útil subsequente à publicação efetiva (ex.: 22/01/2027).
     function simulateDJEN(expDate) {
       const dispDate = nextExpedienteDay(addDays(expDate, 1));
-      const pubDate = nextExpedienteDay(addDays(dispDate, 1));
+      const pubPrevista = nextExpedienteDay(addDays(dispDate, 1));
+      const pubDate = nextUsefulPrazoDay(pubPrevista);
+      const pubProrrogada = toISO(pubDate) !== toISO(pubPrevista);
       const startArt935 = nextUsefulPrazoDay(addDays(pubDate, 1));
 
       const art935 = [];
@@ -809,7 +808,9 @@
         type: "djen",
         expDate,
         dispDate,
+        pubPrevista,
         pubDate,
+        pubProrrogada,
         art935,
         earliestSession
       };
@@ -899,11 +900,17 @@
         } else {
           if (iso === toISO(res.expDate)) { marco.push("d = 0: Expedição da intimação"); rowClass = "row-highlight"; }
           if (iso === toISO(res.dispDate)) { marco.push("d = 1: Disponibilização no DJEN"); rowClass = "row-highlight"; }
-          if (iso === toISO(res.pubDate)) { marco.push("d = 2: Publicação no DJEN"); rowClass = "row-highlight"; }
+          if (res.pubProrrogada && iso === toISO(res.pubPrevista)) {
+            marco.push("Publicação prevista (prorrogada por recair na suspensão do Art. 220)");
+          }
+          if (iso === toISO(res.pubDate)) {
+            marco.push(res.pubProrrogada ? "d = 2 (efetiva): Publicação no DJEN (1º dia útil pós-suspensão)" : "d = 2: Publicação no DJEN");
+            rowClass = "row-highlight";
+          }
         }
 
         if (art935Map[iso]) {
-          const prefix = (!isDom && art935Map[iso] === 1) ? "d = 3 (1º dia útil pós-suspensão) • " : "";
+          const prefix = (!isDom && art935Map[iso] === 1) ? "d = 3 (início Art. 935) • " : "";
           marco.push(`${prefix}Art. 935 CPC: ${art935Map[iso]}º de 5 dias úteis`);
           rowClass = "row-highlight";
         }
@@ -976,9 +983,13 @@
         const expInfo = getDayInfo(lastDjenResult.expDate);
         document.getElementById("djenMaxDate").textContent = expInfo.br;
         document.getElementById("djenWeekday").textContent = `${expInfo.weekday} — Data máxima para expedição (d = 0)${expInfo.isExpWithSuspensao ? " (expediente c/ Art. 220)" : ""}`;
+        const pubExtra = lastDjenResult.pubProrrogada
+          ? `<li><span>Publicação prevista (Art. 220):</span><strong>${toBR(lastDjenResult.pubPrevista)}</strong></li>`
+          : "";
         document.getElementById("djenMilestones").innerHTML = `
           <li><span>d = 1 (disponibilização DJEN):</span><strong>${toBR(lastDjenResult.dispDate)}</strong></li>
-          <li><span>d = 2 (publicação DJEN):</span><strong>${toBR(lastDjenResult.pubDate)}</strong></li>
+          ${pubExtra}
+          <li><span>d = 2 (publicação${lastDjenResult.pubProrrogada ? " efetiva" : ""} DJEN):</span><strong>${toBR(lastDjenResult.pubDate)}</strong></li>
           <li><span>d = 3 (início Art. 935 CPC):</span><strong>${toBR(lastDjenResult.art935[0])}</strong></li>
           <li><span>5 dias úteis (Art. 935 CPC):</span><strong>${toBR(lastDjenResult.art935[0])} a ${toBR(lastDjenResult.art935[4])}</strong></li>
           <li><span>Sessão liberada a partir de:</span><strong>${toBR(lastDjenResult.earliestSession)}</strong></li>
@@ -1005,7 +1016,12 @@
         lines.push(`Meio: DJEN`);
         lines.push(`Data máxima para expedição da intimação (d = 0): ${toBR(res.expDate)} (${getDayInfo(res.expDate).weekday})`);
         lines.push(`- Disponibilização no DJEN (d = 1): ${toBR(res.dispDate)}`);
-        lines.push(`- Publicação no DJEN (d = 2): ${toBR(res.pubDate)}`);
+        if (res.pubProrrogada) {
+          lines.push(`- Publicação prevista (suspensão Art. 220): ${toBR(res.pubPrevista)}`);
+          lines.push(`- Publicação efetiva no DJEN (d = 2, prorrogada): ${toBR(res.pubDate)}`);
+        } else {
+          lines.push(`- Publicação no DJEN (d = 2): ${toBR(res.pubDate)}`);
+        }
         lines.push(`- 5 dias úteis (Art. 935 CPC, a partir de d = 3 útil): ${res.art935.map(toBR).join(", ")}`);
       }
       lines.push(`Base normativa: Ato nº 1502/2026 (TJPE), Art. 220 e Art. 935 do CPC.`);
